@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savanna Speed Auction — Safari Quizbowl Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #181008;
+      --surface: #27190d;
+      --surface-elevated: #362313;
+      --surface-light: #4a311b;
+      --border: rgba(251, 191, 36, 0.25);
+      --text: #fffbeb;
+      --text-secondary: #fde68a;
+      --text-muted: #d6b67a;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: rgba(234, 88, 12, 0.2);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.18);
+      --acacia: #4ade80;
+      --acacia-soft: rgba(74, 222, 128, 0.16);
+      --sky: #38bdf8;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.18);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.18);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 20px 44px rgba(9, 5, 2, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 75% 8%, rgba(251, 191, 36, 0.24) 0%, transparent 34%),
+        radial-gradient(circle at 20% 18%, rgba(234, 88, 12, 0.22) 0%, transparent 42%),
+        linear-gradient(180deg, #2d1a0b 0%, #191008 55%, #0e0904 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.85rem 1rem 3rem;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "☀️";
+      position: fixed;
+      top: 1.1rem;
+      right: 1.5rem;
+      font-size: 2.4rem;
+      opacity: 0.22;
+      pointer-events: none;
+      animation: sunSpin 26s linear infinite;
+    }
+
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(66, 39, 17, 0.9), rgba(38, 23, 12, 0.92));
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    h1 {
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      text-shadow: 0 2px 10px rgba(251, 191, 36, 0.22);
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(234, 88, 12, 0.24));
+      color: var(--text-secondary);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.2);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 305px;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .main-column {
+      min-width: 0;
+    }
+
+    /* Side Safari Points-to-Rank Tracker */
+    .safari-tracker {
+      background: linear-gradient(180deg, rgba(68, 41, 18, 0.96) 0%, rgba(39, 24, 12, 0.98) 62%, rgba(22, 13, 6, 0.99) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 1.35rem;
+    }
+
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .tracker-title {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tracker-pts-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #181008;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(251, 191, 36, 0.35);
+    }
+
+    .tracker-sub {
+      font-size: 0.8rem;
+      color: var(--acacia);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .rank-meter-wrap {
+      margin-bottom: 0.95rem;
+      background: rgba(18, 11, 5, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+    }
+
+    .rank-meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .rank-bar-bg {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #facc15, #4ade80);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rank-ladder {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.4rem;
+    }
+
+    .rank-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.48rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: rgba(24, 15, 7, 0.75);
+      border: 1px solid rgba(251, 191, 36, 0.14);
+      font-size: 0.76rem;
+      opacity: 0.62;
+      transition: all 0.2s ease;
+    }
+
+    .rank-node.reached {
+      opacity: 1;
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    .rank-node.current-rank {
+      opacity: 1;
+      border-color: var(--accent);
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.24), rgba(234, 88, 12, 0.18));
+      transform: translateX(3px);
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.2);
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .rank-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-req {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .rank-node.reached .rank-req {
+      color: var(--acacia);
+    }
+
+    .tracker-footer {
+      margin-top: 0.95rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(44, 28, 14, 0.96) 0%, rgba(31, 20, 10, 0.98) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .wildlife-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(74, 222, 128, 0.12), rgba(251, 191, 36, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      margin-bottom: 0.95rem;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .question-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .q-counter {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .q-pips {
+      display: flex;
+      gap: 0.36rem;
+      align-items: center;
+    }
+
+    .q-pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface-light);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .q-pip.active {
+      background: var(--accent);
+      transform: scale(1.22);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+    }
+
+    .q-pip.correct {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .q-pip.wrong {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-pill {
+      background: var(--surface-elevated);
+      padding: 0.38rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .meta-pill.diff-pill {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(74, 222, 128, 0.1);
+    }
+
+    .meta-pill strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* Auction Phase */
+    .auction-box {
+      text-align: center;
+      padding: 0.3rem 0 0.2rem;
+    }
+
+    .auction-prompt {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .bid-display {
+      font-family: "Fredoka", sans-serif;
+      font-size: 3.45rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.12;
+      margin: 0.35rem 0 0.2rem;
+      text-shadow: 0 4px 18px rgba(251, 191, 36, 0.28);
+    }
+
+    .bid-sub {
+      color: var(--acacia);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 1.15rem;
+    }
+
+    .slider-wrap {
+      max-width: 500px;
+      margin: 0 auto 1.15rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-bottom: 0.75rem;
+    }
+
+    .preset-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-light);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .wager-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+    }
+
+    .wager-btn {
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .wager-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+    }
+
+    .stats-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 0.85rem 0.75rem;
+      border-radius: var(--radius-md);
+    }
+
+    .stat-val {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.15rem;
+      font-weight: 700;
+    }
+
+    /* Reading & Guessing Phase */
+    .play-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .gear-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .gear-btn {
+      padding: 0.45rem 0.82rem;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+    }
+
+    .gear-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--primary-soft);
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .status-pill.answering {
+      background: var(--acacia-soft);
+      color: var(--acacia);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .tossup-text {
+      font-size: 1.15rem;
+      line-height: 1.88;
+      word-spacing: 0.22em;
+      background: #140c06;
+      padding: 1.35rem;
+      border-radius: var(--radius-md);
+      min-height: 155px;
+      margin-bottom: 1rem;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--accent);
+      overflow-wrap: break-word;
+    }
+
+    .word {
+      display: inline;
+      animation: wordPop 0.16s ease-out;
+    }
+
+    .redacted-marker {
+      display: inline;
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      border: 1px dashed rgba(251, 191, 36, 0.35);
+      padding: 0.12rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      word-spacing: normal;
+      user-select: none;
+    }
+
+    @keyframes wordPop {
+      from { opacity: 0.25; }
+      to { opacity: 1; }
+    }
+
+    .timer-section {
+      margin-bottom: 1.15rem;
+    }
+
+    .timer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #140c06;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ea580c, #fbbf24, #4ade80);
+      transition: width 0.08s linear;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--surface-light);
+      background: #140c06;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
+    }
+
+    button {
+      padding: 0.85rem 1.35rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fb923c, #c2410c);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #181008;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-light);
+    }
+
+    /* Results Phase */
+    .result-banner {
+      padding: 1.05rem 1.25rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    .result-correct {
+      background: var(--success-soft);
+      border: 1.5px solid rgba(52, 211, 153, 0.5);
+      color: var(--success);
+    }
+
+    .result-incorrect {
+      background: var(--danger-soft);
+      border: 1.5px solid rgba(251, 113, 133, 0.5);
+      color: var(--danger);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .answerline {
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .result-actions button {
+      flex: 1 1 200px;
+    }
+
+    .mode-switch {
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    .link-btn {
+      background: none;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .link-btn:hover {
+      color: var(--accent);
+      transform: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 880px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .safari-tracker {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 1.25rem;
+      }
+
+      .bid-display {
+        font-size: 2.8rem;
+      }
+
+      .stats-preview {
+        grid-template-columns: 1fr;
+      }
+
+      .input-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <div>
+      <div class="brand-title">
+        <h1>🦁 Savanna Speed Auction</h1>
+      </div>
+      <div id="date-label" class="subtitle">Loading safari trail...</div>
+    </div>
+    <span class="badge" id="mode-badge">10-Q DAILY • DIFF 1–7</span>
+  </header>
+
+  <div class="workspace">
+    <div class="main-column">
+      <!-- LOADING -->
+      <div id="view-loading" class="card" style="text-align: center; padding: 3rem 1.5rem;">
+        <p id="loading-msg" style="color: var(--text-secondary); font-weight: 600;">
+          Scouting today's shared 10-question savanna trail across difficulties 1–7...
+        </p>
+      </div>
+
+      <!-- PHASE 1: AUCTION BID -->
+      <div id="view-auction" class="card hidden">
+        <div class="wildlife-strip">
+          <span id="wildlife-spotter">🦓 Spotter Alert: A herd of plains zebras crosses the watering hole!</span>
+          <span style="font-weight: 800; color: var(--accent); white-space: nowrap;">Diff 1–7 Mix</span>
+        </div>
+
+        <div class="question-banner">
+          <span class="q-counter" id="q-progress-label">Question 1 of 10</span>
+          <div class="q-pips" id="q-pips"></div>
+        </div>
+
+        <div class="meta-bar">
+          <span class="meta-pill">Category: <strong id="meta-category">—</strong></span>
+          <span class="meta-pill diff-pill">True Difficulty: <strong id="meta-difficulty">—</strong></span>
+          <span class="meta-pill">Length: <strong id="meta-length">— words</strong></span>
+          <span class="meta-pill">Power Mark: <strong id="meta-power">Word —</strong></span>
+        </div>
+
+        <div class="auction-box">
+          <p class="auction-prompt">How many words do you want to read before answering?</p>
+          <div class="bid-display"><span id="bid-count">25</span> words</div>
+          <p class="bid-sub" id="bid-tier-desc">Early Trail — Bold Bid</p>
+
+          <div class="slider-wrap">
+            <input type="range" id="bid-slider" min="5" max="100" value="25" aria-label="Word bid slider" />
+            <div class="preset-row" id="bid-presets">
+              <button type="button" class="preset-btn" data-pct="0.15">🎯 15% Sniper</button>
+              <button type="button" class="preset-btn" data-pct="0.30">🌿 30% Early</button>
+              <button type="button" class="preset-btn" data-pct="0.50">🦒 50% Halfway</button>
+              <button type="button" class="preset-btn" data-pct="0.75">🐘 75% Late</button>
+            </div>
+          </div>
+
+          <div class="wager-row" role="group" aria-label="Safari wager mode">
+            <button type="button" class="wager-btn active" id="wager-standard" data-wager="standard">
+              🌿 Steady Trail (Base Pts)
+            </button>
+            <button type="button" class="wager-btn" id="wager-biggame" data-wager="biggame">
+              🦏 Big Game Wager (+25 Bonus / 0 if Miss)
+            </button>
+          </div>
+
+          <div class="stats-preview">
+            <div class="stat-box">
+              <div class="stat-val" id="preview-pct">25%</div>
+              <div class="stat-lbl">Text Revealed</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="preview-power">YES (+10)</div>
+              <div class="stat-lbl">Power Bonus</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="preview-pts" style="color: var(--success);">85 pts</div>
+              <div class="stat-lbl">Potential Points</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-accent" id="btn-lock-bid" style="width: 100%; max-width: 350px;">
+            🚀 Lock In Bid &amp; Start Reading
+          </button>
+        </div>
+      </div>
+
+      <!-- PHASE 2: READING & ANSWERING -->
+      <div id="view-play" class="card hidden">
+        <div class="question-banner">
+          <span class="q-counter" id="play-q-counter">Question 1 of 10</span>
+          <span id="play-wager-tag" style="color: var(--accent); font-size: 0.8rem; font-weight: 800;">🌿 Steady Trail</span>
+        </div>
+
+        <div class="play-header">
+          <span>Your Bid: <strong id="play-bid-label" style="color: var(--accent);">25 of 100 words</strong></span>
+          <span id="play-status" class="status-pill">Reading words...</span>
+        </div>
+
+        <div class="gear-bar">
+          <button type="button" class="gear-btn" id="btn-gear-binoculars">
+            🔭 Binoculars (+15% Words)
+          </button>
+          <button type="button" class="gear-btn" id="btn-gear-flare">
+            🔥 Tracker Flare (+4.0s Time)
+          </button>
+        </div>
+
+        <div class="tossup-text" id="tossup-container" aria-live="polite"></div>
+
+        <div class="timer-section">
+          <div class="timer-meta">
+            <span>Answer Window</span>
+            <span id="timer-readout">12.0s</span>
+          </div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar" id="answer-timer-bar"></div>
+          </div>
+        </div>
+
+        <form id="answer-form" class="input-group">
+          <input
+            type="text"
+            id="answer-input"
+            placeholder="Type your answer and press Enter..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn-primary" id="btn-submit-answer">Submit</button>
+        </form>
+      </div>
+
+      <!-- PHASE 3A: SINGLE QUESTION RESULT (ALWAYS SHOWN AFTER EVERY QUESTION INCLUDING Q10) -->
+      <div id="view-result" class="card hidden">
+        <div id="result-banner" class="result-banner"></div>
+
+        <div class="stats-preview">
+          <div class="stat-box">
+            <div class="stat-val" id="res-score">0 pts</div>
+            <div class="stat-lbl">Points Earned</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="res-bid">0 / 0</div>
+            <div class="stat-lbl">Words Used</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="res-celerity">0%</div>
+            <div class="stat-lbl">Celerity</div>
+          </div>
+        </div>
+
+        <div class="answerline">
+          <div class="section-label">Official Answerline</div>
+          <div id="res-answerline"></div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <div class="section-label">Full Tossup (Your cutoff highlighted)</div>
+          <div class="tossup-text" id="res-full-text" style="font-size: 0.98rem; max-height: 230px; overflow-y: auto; margin-bottom: 0;"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-accent hidden" id="btn-next-question">Next Question →</button>
+          <button type="button" class="btn-accent hidden" id="btn-view-summary">🏕️ View Full 10-Q Safari Summary →</button>
+          <button type="button" class="btn-primary" id="btn-share">📋 Copy Share Grid</button>
+          <button type="button" class="btn-secondary" id="btn-practice">🎲 Play Unlimited Practice</button>
+        </div>
+      </div>
+
+      <!-- PHASE 3B: FULL 10-QUESTION EXPEDITION SUMMARY -->
+      <div id="view-summary" class="card hidden">
+        <div id="summary-banner" class="result-banner result-correct"></div>
+
+        <div class="stats-preview">
+          <div class="stat-box">
+            <div class="stat-val" id="sum-points">0 pts</div>
+            <div class="stat-lbl">Total Safari Points</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="sum-rank">Lv. 1</div>
+            <div class="stat-lbl">Rank Reached</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="sum-solved">0 / 10</div>
+            <div class="stat-lbl">Questions Solved</div>
+          </div>
+        </div>
+
+        <div class="section-label">10-Question Trail Log</div>
+        <div id="summary-list" class="summary-list"></div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btn-summary-share">📋 Copy Safari Grid</button>
+          <button type="button" class="btn-secondary" id="btn-summary-practice">🎲 Play Unlimited Practice</button>
+        </div>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="link-btn" id="btn-toggle-mode">Switch to Unlimited Practice Mode</button>
+      </div>
+    </div>
+
+    <!-- SIDE SAFARI POINTS-BASED RANK TRACKER -->
+    <aside class="safari-tracker" aria-label="Safari rank progression tracker">
+      <div class="tracker-header">
+        <span class="tracker-title">🗺️ Safari Rank Ladder</span>
+        <span class="tracker-pts-pill" id="tracker-total-pts">0 pts</span>
+      </div>
+      <div class="tracker-sub" id="tracker-rank-caption">Rank 1: ⛺ Camp Cub</div>
+
+      <div class="rank-meter-wrap">
+        <div class="rank-meter-top">
+          <span id="rank-progress-label">Next rank at 80 pts</span>
+          <span id="rank-progress-pct">0%</span>
+        </div>
+        <div class="rank-bar-bg">
+          <div class="rank-bar-fill" id="rank-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="rank-ladder" id="rank-ladder"></div>
+
+      <div class="tracker-footer">
+        <span>Streak: <strong id="tracker-streak">0🔥</strong></span>
+        <span>Solved: <strong id="tracker-solved">0/10</strong></span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const API_BASE = "https://www.qbreader.org/api";
+  const DAILY_QUESTION_COUNT = 10;
+  const WORD_INTERVAL_MS = 160;
+  const ANSWER_TIME_MS = 12000;
+
+  const SAFARI_RANKS = [
+    { level: 1, icon: "⛺", name: "Camp Cub", minPts: 0 },
+    { level: 2, icon: "🌿", name: "Acacia Scout", minPts: 80 },
+    { level: 3, icon: "🦓", name: "Savanna Tracker", minPts: 180 },
+    { level: 4, icon: "🦒", name: "Kopje Ranger", minPts: 300 },
+    { level: 5, icon: "🐘", name: "Riverbank Guide", minPts: 440 },
+    { level: 6, icon: "🐆", name: "Serengeti Warden", minPts: 600 },
+    { level: 7, icon: "👑", name: "Master Safari Lead", minPts: 780 }
+  ];
+
+  const WILDLIFE_SPOTTINGS = [
+    "🦓 Spotter Alert: A herd of plains zebras crosses the watering hole!",
+    "🦒 Spotter Alert: Tall giraffes browse high acacia leaves!",
+    "🐘 Spotter Alert: Elephants march past the dusty riverbend!",
+    "🦩 Spotter Alert: Flamingos gather along the shallow rift lake!",
+    "🐆 Spotter Alert: A leopard naps on a sun-warmed kopje rock!",
+    "🦛 Spotter Alert: Hippos bob lazily in the golden lagoon!",
+    "🦚 Spotter Alert: Crowned cranes dance across the tall grass!",
+    "🦏 Spotter Alert: A rhino patrols near the thornbush ridge!",
+    "🐒 Spotter Alert: Vervet monkeys chatter in the baobab canopy!",
+    "🦁 Spotter Alert: Lions watch the horizon as dusk settles!"
+  ];
+
+  let state = {
+    isDaily: true,
+    dateKey: new Date().toISOString().slice(0, 10),
+    dailyQueue: [],
+    questionIndex: 0,
+    dailyResults: [],
+    summaryOpened: false,
+    cumulativePoints: 0,
+    streak: 0,
+    wagerMode: "standard",
+    binocularsUsed: false,
+    flareUsed: false,
+    tossup: null,
+    words: [],
+    revealedLimit: 0,
+    powerIndex: -1,
+    bid: 25,
+    answerDeadline: 0,
+    timerId: null,
+    readIntervalId: null,
+    finished: false,
+    lastResult: null
+  };
+
+  const views = {
+    loading: document.getElementById("view-loading"),
+    auction: document.getElementById("view-auction"),
+    play: document.getElementById("view-play"),
+    result: document.getElementById("view-result"),
+    summary: document.getElementById("view-summary")
+  };
+
+  function showView(name) {
+    Object.values(views).forEach(v => v.classList.add("hidden"));
+    views[name].classList.remove("hidden");
+  }
+
+  function hashSeed(str) {
+    let hash = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  function seededShuffle(arr, seedPrefix) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const r = hashSeed(`${seedPrefix}-${i}`) % (i + 1);
+      [copy[i], copy[r]] = [copy[r], copy[i]];
+    }
+    return copy;
+  }
+
+  function getNormalizedDifficulty(q) {
+    const raw = Number(q.difficulty);
+    return Number.isFinite(raw) ? raw : null;
+  }
+
+  // Build a shared 10-question set genuinely spread across difficulties 1-7
+  function buildSharedTenAcrossDiffs(combinedPool, dateKey) {
+    const valid = combinedPool.filter(q => {
+      const d = getNormalizedDifficulty(q);
+      return d !== null && d >= 1 && d <= 7;
+    });
+
+    const buckets = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+    valid.forEach(q => {
+      buckets[getNormalizedDifficulty(q)].push(q);
+    });
+
+    const picked = [];
+    const used = new Set();
+    const diffOrder = seededShuffle([1, 2, 3, 4, 5, 6, 7], `${dateKey}-diff-order`);
+
+    // Pick 1 from each difficulty 1..7 first so every difficulty has representation
+    for (const d of diffOrder) {
+      if (picked.length >= DAILY_QUESTION_COUNT) break;
+      const shufBucket = seededShuffle(buckets[d], `${dateKey}-b-${d}`);
+      const candidate = shufBucket.find(q => !used.has(q._id || q.question));
+      if (candidate) {
+        used.add(candidate._id || candidate.question);
+        picked.push(candidate);
+      }
+    }
+
+    // Fill remaining slots from shuffled difficulties 1-7 so order and mix are varied
+    const mixedRest = seededShuffle(valid, `${dateKey}-mixed-all`);
+    for (const q of mixedRest) {
+      if (picked.length >= DAILY_QUESTION_COUNT) break;
+      const key = q._id || q.question;
+      if (!used.has(key)) {
+        used.add(key);
+        picked.push(q);
+      }
+    }
+
+    return seededShuffle(picked, `${dateKey}-final-order`);
+  }
+
+  function getCurrentRankInfo(pts) {
+    let current = SAFARI_RANKS[0];
+    let next = null;
+    for (let i = 0; i < SAFARI_RANKS.length; i++) {
+      if (pts >= SAFARI_RANKS[i].minPts) {
+        current = SAFARI_RANKS[i];
+        next = SAFARI_RANKS[i + 1] || null;
+      }
+    }
+    return { current, next };
+  }
+
+  function renderSafariTracker() {
+    const pts = state.cumulativePoints;
+    const { current, next } = getCurrentRankInfo(pts);
+
+    document.getElementById("tracker-total-pts").textContent = `${pts} pts`;
+    document.getElementById("tracker-rank-caption").textContent =
+      `Rank ${current.level}: ${current.icon} ${current.name}`;
+
+    const meterLabel = document.getElementById("rank-progress-label");
+    const meterPct = document.getElementById("rank-progress-pct");
+    const meterBar = document.getElementById("rank-progress-bar");
+
+    if (next) {
+      const span = Math.max(1, next.minPts - current.minPts);
+      const progress = Math.max(0, Math.min(100, Math.round(((pts - current.minPts) / span) * 100)));
+      meterLabel.textContent = `${next.icon} ${next.name} (${next.minPts} pts)`;
+      meterPct.textContent = `${progress}%`;
+      meterBar.style.width = `${progress}%`;
+    } else {
+      meterLabel.textContent = "👑 Max Safari Rank Unlocked!";
+      meterPct.textContent = "100%";
+      meterBar.style.width = "100%";
+    }
+
+    const ladderEl = document.getElementById("rank-ladder");
+    ladderEl.textContent = "";
+    SAFARI_RANKS.forEach(r => {
+      const reached = pts >= r.minPts;
+      const isCurrent = current.level === r.level;
+      const node = document.createElement("div");
+      node.className = "rank-node";
+      if (reached) node.classList.add("reached");
+      if (isCurrent) node.classList.add("current-rank");
+
+      const left = document.createElement("span");
+      left.className = "rank-left";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "rank-name";
+      nameSpan.textContent = `${r.icon} Lv.${r.level} ${r.name}`;
+      left.appendChild(nameSpan);
+
+      const req = document.createElement("span");
+      req.className = "rank-req";
+      req.textContent = r.minPts === 0 ? "Start" : `${r.minPts} pts`;
+
+      node.appendChild(left);
+      node.appendChild(req);
+      ladderEl.appendChild(node);
+    });
+
+    document.getElementById("tracker-streak").textContent = `${state.streak}🔥`;
+    const solvedCount = state.isDaily
+      ? state.dailyResults.filter(r => r.isCorrect).length
+      : (state.lastResult && state.lastResult.isCorrect ? 1 : 0);
+    document.getElementById("tracker-solved").textContent = state.isDaily
+      ? `${solvedCount}/${DAILY_QUESTION_COUNT}`
+      : `${solvedCount}/1`;
+  }
+
+  function renderQuestionPips() {
+    const pipsEl = document.getElementById("q-pips");
+    pipsEl.textContent = "";
+    if (!state.isDaily) {
+      pipsEl.style.display = "none";
+      document.getElementById("q-progress-label").textContent = "Practice Trail • Difficulties 1–7";
+      return;
+    }
+
+    pipsEl.style.display = "flex";
+    const displayNum = Math.min(state.questionIndex + 1, DAILY_QUESTION_COUNT);
+    document.getElementById("q-progress-label").textContent =
+      `Question ${displayNum} of ${DAILY_QUESTION_COUNT} (Shared Daily Set)`;
+
+    for (let i = 0; i < DAILY_QUESTION_COUNT; i++) {
+      const pip = document.createElement("span");
+      pip.className = "q-pip";
+      const r = state.dailyResults[i];
+      if (r) {
+        pip.classList.add(r.isCorrect ? "correct" : "wrong");
+      } else if (i === state.questionIndex) {
+        pip.classList.add("active");
+      }
+      pipsEl.appendChild(pip);
+    }
+  }
+
+  function saveDailyProgress() {
+    if (!state.isDaily) return;
+    localStorage.setItem(`savanna_daily_10q_v2_${state.dateKey}`, JSON.stringify({
+      dateKey: state.dateKey,
+      dailyQueue: state.dailyQueue,
+      questionIndex: state.questionIndex,
+      dailyResults: state.dailyResults,
+      summaryOpened: state.summaryOpened,
+      cumulativePoints: state.cumulativePoints,
+      streak: state.streak,
+      binocularsUsed: state.binocularsUsed,
+      flareUsed: state.flareUsed,
+      lastResult: state.lastResult
+    }));
+  }
+
+  async function fetchMixedDifficultyPool() {
+    // Query each difficulty 1..7 or paginate so lower & mid difficulties aren't drowned out by high-numbered sets
+    const pagePick = (hashSeed(state.dateKey) % 5) + 1;
+    const res = await fetch(
+      `${API_BASE}/query?questionType=tossup&difficulties=1,2,3,4,5,6,7&maxReturnLength=200&tossupPagination=${pagePick}&powermarkOnly=true`
+    );
+    const data = await res.json();
+    let pool = (data && data.tossups && data.tossups.questionArray) || [];
+
+    if (pool.length < 25 && pagePick > 1) {
+      const fallbackRes = await fetch(
+        `${API_BASE}/query?questionType=tossup&difficulties=1,2,3,4,5,6,7&maxReturnLength=200&tossupPagination=1&powermarkOnly=true`
+      );
+      const fallbackData = await fallbackRes.json();
+      pool = pool.concat((fallbackData && fallbackData.tossups && fallbackData.tossups.questionArray) || []);
+    }
+    return pool;
+  }
+
+  async function initGame(daily = true) {
+    clearInterval(state.readIntervalId);
+    clearInterval(state.timerId);
+    state.isDaily = daily;
+    state.finished = false;
+    showView("loading");
+
+    if (!daily) {
+      state.cumulativePoints = 0;
+      state.streak = 0;
+      state.binocularsUsed = false;
+      state.flareUsed = false;
+      state.lastResult = null;
+    }
+
+    document.getElementById("loading-msg").textContent = daily
+      ? "Scouting today's shared 10-question savanna trail across difficulties 1–7..."
+      : "Tracking down a random tossup across difficulties 1–7...";
+
+    document.getElementById("date-label").textContent = daily
+      ? `Shared 10-Question Safari • ${state.dateKey}`
+      : "Unlimited Practice Mode • Difficulties 1–7";
+    document.getElementById("mode-badge").textContent = daily
+      ? "10-Q DAILY • DIFF 1–7"
+      : "PRACTICE • DIFF 1–7";
+    document.getElementById("btn-toggle-mode").textContent = daily
+      ? "Switch to Unlimited Practice Mode"
+      : "Back to Today's 10-Question Safari Challenge";
+
+    if (daily) {
+      const saved = localStorage.getItem(`savanna_daily_10q_v2_${state.dateKey}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state.dailyQueue = parsed.dailyQueue || [];
+        state.questionIndex = parsed.questionIndex || 0;
+        state.dailyResults = parsed.dailyResults || [];
+        state.summaryOpened = Boolean(parsed.summaryOpened);
+        state.cumulativePoints = parsed.cumulativePoints || 0;
+        state.streak = parsed.streak || 0;
+        state.binocularsUsed = Boolean(parsed.binocularsUsed);
+        state.flareUsed = Boolean(parsed.flareUsed);
+        state.lastResult = parsed.lastResult || null;
+        renderSafariTracker();
+
+        if (state.dailyResults.length >= DAILY_QUESTION_COUNT && state.summaryOpened) {
+          renderExpeditionSummary();
+          return;
+        }
+        if (state.dailyResults.length >= DAILY_QUESTION_COUNT && state.lastResult) {
+          renderSingleResult(state.lastResult);
+          return;
+        }
+        if (state.dailyQueue.length > 0) {
+          setupTossup(state.dailyQueue[state.questionIndex]);
+          return;
+        }
+      }
+    }
+
+    try {
+      if (daily) {
+        const pool = await fetchMixedDifficultyPool();
+        state.dailyQueue = buildSharedTenAcrossDiffs(pool, state.dateKey);
+        state.questionIndex = 0;
+        state.dailyResults = [];
+        state.summaryOpened = false;
+        state.cumulativePoints = 0;
+        state.streak = 0;
+        state.binocularsUsed = false;
+        state.flareUsed = false;
+        state.lastResult = null;
+        renderSafariTracker();
+        setupTossup(state.dailyQueue[0]);
+      } else {
+        const randomDiff = Math.floor(Math.random() * 7) + 1;
+        const res = await fetch(
+          `${API_BASE}/random-tossup?difficulties=${randomDiff}&powermarkOnly=true&number=1`
+        );
+        const data = await res.json();
+        const q = data.tossups[0];
+        if (q && (q.difficulty === undefined || q.difficulty === null)) {
+          q.difficulty = randomDiff;
+        }
+        renderSafariTracker();
+        setupTossup(q);
+      }
+    } catch (err) {
+      document.getElementById("loading-msg").innerHTML =
+        `<span style="color: var(--danger); font-weight: 700;">Failed to reach QBReader API. Please refresh or try again.</span>`;
+      console.error(err);
+    }
+  }
+
+  function setupTossup(tossup) {
+    state.finished = false;
+    state.tossup = tossup;
+    const rawText = tossup.question_sanitized || tossup.question.replace(/<[^>]*>/g, "");
+    state.words = rawText.trim().split(/\s+/);
+    state.powerIndex = state.words.findIndex(w => w.includes("(*)"));
+
+    const total = state.words.length;
+    const minBid = Math.min(5, total);
+    const defaultBid = Math.max(minBid, Math.floor(total * 0.3));
+    state.bid = defaultBid;
+    state.wagerMode = "standard";
+
+    document.getElementById("wager-standard").classList.add("active");
+    document.getElementById("wager-biggame").classList.remove("active");
+
+    const spotIdx = state.isDaily
+      ? state.questionIndex % WILDLIFE_SPOTTINGS.length
+      : Math.floor(Math.random() * WILDLIFE_SPOTTINGS.length);
+    document.getElementById("wildlife-spotter").textContent = WILDLIFE_SPOTTINGS[spotIdx];
+
+    renderQuestionPips();
+    renderSafariTracker();
+
+    document.getElementById("meta-category").textContent = tossup.category || "General";
+    document.getElementById("meta-difficulty").textContent =
+      tossup.difficulty !== undefined && tossup.difficulty !== null ? `${tossup.difficulty} / 7` : "—";
+    document.getElementById("meta-length").textContent = `${total} words`;
+    document.getElementById("meta-power").textContent = state.powerIndex !== -1
+      ? `Word ${state.powerIndex + 1}`
+      : "None";
+
+    const slider = document.getElementById("bid-slider");
+    slider.min = minBid;
+    slider.max = total;
+    slider.value = defaultBid;
+
+    updateBidUI();
+    showView("auction");
+  }
+
+  function calculatePotentialPoints(bid, total, powerIdx, wagerMode, currentStreak) {
+    const celerity = Math.max(0, 1 - (bid / total));
+    let pts = Math.round(20 + (celerity * 80));
+    const isPower = powerIdx !== -1 && bid <= powerIdx + 1;
+    if (isPower) pts += 10;
+    const streakBonus = Math.min(25, currentStreak * 5);
+    pts += streakBonus;
+    if (wagerMode === "biggame") {
+      pts += 25;
+    }
+    return { pts, isPower, celerity, streakBonus };
+  }
+
+  function updateBidUI() {
+    const total = state.words.length;
+    const bid = Number(document.getElementById("bid-slider").value);
+    state.bid = bid;
+
+    const pct = Math.round((bid / total) * 100);
+    const { pts, isPower } = calculatePotentialPoints(
+      bid,
+      total,
+      state.powerIndex,
+      state.wagerMode,
+      state.streak
+    );
+
+    document.getElementById("bid-count").textContent = bid;
+    document.getElementById("preview-pct").textContent = `${pct}%`;
+    const powerEl = document.getElementById("preview-power");
+    powerEl.textContent = isPower ? "YES (+10)" : "NO";
+    powerEl.style.color = isPower ? "var(--accent)" : "var(--text-muted)";
+    document.getElementById("preview-pts").textContent = `${pts} pts`;
+
+    let desc = "Late Trail — Steady & Safe";
+    if (pct <= 20) desc = "Sniper Perch — High Risk, Top Celerity";
+    else if (pct <= 45) desc = "Early Trail — Bold Bid";
+    else if (pct <= 70) desc = "Mid-Savanna — Balanced Clues";
+    document.getElementById("bid-tier-desc").textContent = desc;
+  }
+
+  function appendWordSpan(container, index) {
+    if (index > 0) {
+      container.appendChild(document.createTextNode(" "));
+    }
+    const span = document.createElement("span");
+    span.className = "word";
+    span.textContent = state.words[index];
+    container.appendChild(span);
+  }
+
+  function renderTossupProgress(container, shownCount, totalCount) {
+    container.textContent = "";
+    for (let i = 0; i < shownCount; i++) {
+      appendWordSpan(container, i);
+    }
+    const remaining = totalCount - shownCount;
+    if (remaining > 0) {
+      container.appendChild(document.createTextNode(" "));
+      const marker = document.createElement("span");
+      marker.className = "redacted-marker";
+      marker.textContent = `[+${remaining} words hidden]`;
+      container.appendChild(marker);
+    }
+  }
+
+  function syncGearButtons() {
+    const binBtn = document.getElementById("btn-gear-binoculars");
+    const flareBtn = document.getElementById("btn-gear-flare");
+    binBtn.disabled = state.binocularsUsed || state.finished;
+    binBtn.textContent = state.binocularsUsed
+      ? "🔭 Binoculars Used"
+      : "🔭 Binoculars (+15% Words)";
+    flareBtn.disabled = state.flareUsed || state.finished;
+    flareBtn.textContent = state.flareUsed
+      ? "🔥 Flare Used"
+      : "🔥 Tracker Flare (+4.0s Time)";
+  }
+
+  function startReadingPhase() {
+    showView("play");
+    const container = document.getElementById("tossup-container");
+    container.textContent = "";
+    state.revealedLimit = state.bid;
+
+    document.getElementById("play-q-counter").textContent = state.isDaily
+      ? `Question ${state.questionIndex + 1} of ${DAILY_QUESTION_COUNT}`
+      : "Practice Question";
+    document.getElementById("play-wager-tag").textContent =
+      state.wagerMode === "biggame" ? "🦏 Big Game Wager" : "🌿 Steady Trail";
+
+    document.getElementById("play-bid-label").textContent = `${state.revealedLimit} of ${state.words.length} words`;
+    const statusEl = document.getElementById("play-status");
+    statusEl.textContent = "Reading words...";
+    statusEl.classList.remove("answering");
+
+    syncGearButtons();
+
+    const input = document.getElementById("answer-input");
+    input.value = "";
+    input.disabled = false;
+    input.placeholder = "Type your answer and press Enter...";
+    document.getElementById("btn-submit-answer").disabled = false;
+    document.getElementById("answer-timer-bar").style.width = "100%";
+    document.getElementById("timer-readout").textContent = `${(ANSWER_TIME_MS / 1000).toFixed(1)}s`;
+
+    let idx = 0;
+    state.readIntervalId = setInterval(() => {
+      if (state.finished) {
+        clearInterval(state.readIntervalId);
+        return;
+      }
+      if (idx < state.revealedLimit) {
+        appendWordSpan(container, idx);
+        idx++;
+      } else {
+        clearInterval(state.readIntervalId);
+        const remaining = state.words.length - state.revealedLimit;
+        if (remaining > 0) {
+          container.appendChild(document.createTextNode(" "));
+          const marker = document.createElement("span");
+          marker.className = "redacted-marker";
+          marker.textContent = `[+${remaining} words hidden]`;
+          container.appendChild(marker);
+        }
+        startAnswerCountdown();
+      }
+    }, WORD_INTERVAL_MS);
+
+    input.focus();
+  }
+
+  function useBinoculars() {
+    if (state.binocularsUsed || state.finished) return;
+    state.binocularsUsed = true;
+    const bonusWords = Math.max(4, Math.round(state.words.length * 0.15));
+    state.revealedLimit = Math.min(state.words.length, state.revealedLimit + bonusWords);
+    document.getElementById("play-bid-label").textContent =
+      `${state.revealedLimit} of ${state.words.length} words (Binoculars active)`;
+    renderTossupProgress(document.getElementById("tossup-container"), state.revealedLimit, state.words.length);
+    syncGearButtons();
+  }
+
+  function useTrackerFlare() {
+    if (state.flareUsed || state.finished) return;
+    state.flareUsed = true;
+    if (state.answerDeadline > 0) {
+      state.answerDeadline += 4000;
+    } else {
+      startAnswerCountdown(ANSWER_TIME_MS + 4000);
+    }
+    syncGearButtons();
+  }
+
+  function startAnswerCountdown(customDurationMs = ANSWER_TIME_MS) {
+    const statusEl = document.getElementById("play-status");
+    statusEl.textContent = "Time to answer!";
+    statusEl.classList.add("answering");
+
+    const bar = document.getElementById("answer-timer-bar");
+    const readout = document.getElementById("timer-readout");
+    state.answerDeadline = Date.now() + customDurationMs;
+
+    clearInterval(state.timerId);
+    state.timerId = setInterval(() => {
+      const remainingMs = Math.max(0, state.answerDeadline - Date.now());
+      const pct = Math.min(100, (remainingMs / ANSWER_TIME_MS) * 100);
+      bar.style.width = `${pct}%`;
+      readout.textContent = `${(remainingMs / 1000).toFixed(1)}s`;
+
+      if (remainingMs <= 0 && !state.finished) {
+        clearInterval(state.timerId);
+        evaluateAnswer("");
+      }
+    }, 60);
+  }
+
+  async function evaluateAnswer(givenAnswer) {
+    if (state.finished) return;
+    state.finished = true;
+    clearInterval(state.readIntervalId);
+    clearInterval(state.timerId);
+
+    document.getElementById("answer-input").disabled = true;
+    document.getElementById("btn-submit-answer").disabled = true;
+    document.getElementById("btn-gear-binoculars").disabled = true;
+    document.getElementById("btn-gear-flare").disabled = true;
+    document.getElementById("play-status").textContent = "Grading answer...";
+
+    let directive = "reject";
+    if (givenAnswer.trim().length > 0) {
+      try {
+        const url = `${API_BASE}/check-answer?answerline=${encodeURIComponent(state.tossup.answer)}&givenAnswer=${encodeURIComponent(givenAnswer)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        directive = data.directive;
+      } catch (e) {
+        const cleanAns = (state.tossup.answer_sanitized || state.tossup.answer).toLowerCase();
+        directive = cleanAns.includes(givenAnswer.trim().toLowerCase()) ? "accept" : "reject";
+      }
+    }
+
+    if (directive === "prompt") {
+      state.finished = false;
+      const input = document.getElementById("answer-input");
+      input.disabled = false;
+      document.getElementById("btn-submit-answer").disabled = false;
+      syncGearButtons();
+      input.value = "";
+      input.placeholder = "Prompt! Be more specific...";
+      document.getElementById("play-status").textContent = "⚠️ PROMPT — Try again!";
+      input.focus();
+      startAnswerCountdown(Math.max(3000, state.answerDeadline - Date.now()));
+      return;
+    }
+
+    const isCorrect = directive === "accept";
+    const { pts, isPower, celerity } = calculatePotentialPoints(
+      state.bid,
+      state.words.length,
+      state.powerIndex,
+      state.wagerMode,
+      state.streak
+    );
+
+    const earnedPoints = isCorrect ? pts : 0;
+    if (isCorrect) {
+      state.streak += 1;
+      state.cumulativePoints += earnedPoints;
+    } else {
+      state.streak = 0;
+    }
+
+    const resultObj = {
+      questionNumber: state.questionIndex + 1,
+      category: state.tossup.category || "General",
+      difficulty: state.tossup.difficulty ?? "?",
+      isCorrect,
+      givenAnswer: givenAnswer || "(No answer)",
+      bid: state.bid,
+      wordsShown: state.revealedLimit,
+      totalWords: state.words.length,
+      earnedPoints,
+      wagerMode: state.wagerMode,
+      isPower,
+      celerity: Math.round(celerity * 100),
+      answer: state.tossup.answer,
+      words: state.words
+    };
+
+    state.lastResult = resultObj;
+
+    if (state.isDaily) {
+      state.dailyResults.push(resultObj);
+      saveDailyProgress();
+    }
+
+    renderSafariTracker();
+    renderQuestionPips();
+    renderSingleResult(resultObj);
+  }
+
+  function renderSingleResult(res) {
+    showView("result");
+    const banner = document.getElementById("result-banner");
+    banner.className = `result-banner ${res.isCorrect ? "result-correct" : "result-incorrect"}`;
+    banner.textContent = res.isCorrect
+      ? `🎉 Bullseye! +${res.earnedPoints} pts in ${res.bid} words${res.isPower ? " (POWER BONUS!)" : ""}`
+      : `🐾 Missed Trail (0 pts) — You guessed "${res.givenAnswer}"`;
+
+    document.getElementById("res-score").textContent = `+${res.earnedPoints} pts`;
+    document.getElementById("res-bid").textContent = `${res.bid} / ${res.totalWords}`;
+    document.getElementById("res-celerity").textContent = `${res.celerity}%`;
+    document.getElementById("res-answerline").innerHTML = res.answer;
+
+    const fullEl = document.getElementById("res-full-text");
+    fullEl.textContent = "";
+
+    const readSpan = document.createElement("span");
+    readSpan.style.color = "var(--text)";
+    readSpan.style.fontWeight = "700";
+    readSpan.textContent = res.words.slice(0, res.wordsShown || res.bid).join(" ");
+
+    const unreadSpan = document.createElement("span");
+    unreadSpan.style.color = "var(--text-muted)";
+    unreadSpan.textContent = res.words.slice(res.wordsShown || res.bid).join(" ");
+
+    fullEl.appendChild(readSpan);
+    if (unreadSpan.textContent.length > 0) {
+      fullEl.appendChild(document.createTextNode(" "));
+      fullEl.appendChild(unreadSpan);
+    }
+
+    const nextBtn = document.getElementById("btn-next-question");
+    const summaryBtn = document.getElementById("btn-view-summary");
+
+    if (state.isDaily && state.questionIndex < DAILY_QUESTION_COUNT - 1) {
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = `Next Question (${state.questionIndex + 2} of ${DAILY_QUESTION_COUNT}) →`;
+      summaryBtn.classList.add("hidden");
+    } else if (state.isDaily && state.questionIndex >= DAILY_QUESTION_COUNT - 1) {
+      nextBtn.classList.add("hidden");
+      summaryBtn.classList.remove("hidden");
+    } else {
+      nextBtn.classList.add("hidden");
+      summaryBtn.classList.add("hidden");
+    }
+  }
+
+  function renderExpeditionSummary() {
+    state.summaryOpened = true;
+    saveDailyProgress();
+    showView("summary");
+
+    const solved = state.dailyResults.filter(r => r.isCorrect).length;
+    const { current } = getCurrentRankInfo(state.cumulativePoints);
+
+    const banner = document.getElementById("summary-banner");
+    banner.className = `result-banner ${solved >= 5 ? "result-correct" : "result-incorrect"}`;
+    banner.textContent = `🦁 Safari Complete — ${current.icon} ${current.name} (${state.cumulativePoints} Total Pts)`;
+
+    document.getElementById("sum-points").textContent = `${state.cumulativePoints} pts`;
+    document.getElementById("sum-rank").textContent = `Lv.${current.level} ${current.name}`;
+    document.getElementById("sum-solved").textContent = `${solved} / ${DAILY_QUESTION_COUNT}`;
+
+    const listEl = document.getElementById("summary-list");
+    listEl.textContent = "";
+    state.dailyResults.forEach(r => {
+      const row = document.createElement("div");
+      row.className = "summary-row";
+
+      const left = document.createElement("span");
+      left.textContent = `${r.isCorrect ? "✅" : "❌"} Q${r.questionNumber} (Diff ${r.difficulty}) • ${r.category}`;
+
+      const right = document.createElement("strong");
+      right.style.color = r.isCorrect ? "var(--success)" : "var(--danger)";
+      right.textContent = `+${r.earnedPoints} pts • ${r.bid}/${r.totalWords}w`;
+
+      row.appendChild(left);
+      row.appendChild(right);
+      listEl.appendChild(row);
+    });
+  }
+
+  function copyShareGrid() {
+    if (state.isDaily && state.dailyResults.length > 0) {
+      const grid = state.dailyResults.map(r => (r.isCorrect ? "🟩" : "🟥")).join("");
+      const { current } = getCurrentRankInfo(state.cumulativePoints);
+      const text = [
+        `🦁 Savanna Speed Auction (${state.dateKey} • Diff 1–7)`,
+        `Points: ${state.cumulativePoints} | Rank: ${current.icon} ${current.name}`,
+        grid
+      ].join("\n");
+      navigator.clipboard.writeText(text);
+    } else if (state.lastResult) {
+      const r = state.lastResult;
+      const blocks = 10;
+      const filled = Math.max(1, Math.round((r.bid / r.totalWords) * blocks));
+      const bar = (r.isCorrect ? "🟩" : "🟥").repeat(filled) + "⬛".repeat(blocks - filled);
+      const text = [
+        `🦁 Savanna Speed Auction (Practice • Diff ${r.difficulty})`,
+        `Earned: +${r.earnedPoints} pts | Bid: ${r.bid}/${r.totalWords} words`,
+        bar
+      ].join("\n");
+      navigator.clipboard.writeText(text);
+    }
+  }
+
+  // Event Listeners
+  document.getElementById("bid-slider").addEventListener("input", updateBidUI);
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const slider = document.getElementById("bid-slider");
+      const total = Number(slider.max);
+      const min = Number(slider.min);
+      const pct = Number(btn.dataset.pct);
+      slider.value = Math.max(min, Math.min(total, Math.round(total * pct)));
+      updateBidUI();
+    });
+  });
+
+  document.querySelectorAll(".wager-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.wagerMode = btn.dataset.wager;
+      document.querySelectorAll(".wager-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updateBidUI();
+    });
+  });
+
+  document.getElementById("btn-lock-bid").addEventListener("click", startReadingPhase);
+  document.getElementById("btn-gear-binoculars").addEventListener("click", useBinoculars);
+  document.getElementById("btn-gear-flare").addEventListener("click", useTrackerFlare);
+
+  document.getElementById("answer-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    evaluateAnswer(document.getElementById("answer-input").value);
+  });
+
+  document.getElementById("btn-next-question").addEventListener("click", () => {
+    state.questionIndex += 1;
+    saveDailyProgress();
+    setupTossup(state.dailyQueue[state.questionIndex]);
+  });
+
+  document.getElementById("btn-view-summary").addEventListener("click", renderExpeditionSummary);
+
+  document.getElementById("btn-share").addEventListener("click", () => {
+    copyShareGrid();
+    const btn = document.getElementById("btn-share");
+    btn.textContent = "✓ Copied!";
+    setTimeout(() => { btn.textContent = "📋 Copy Share Grid"; }, 2000);
+  });
+
+  document.getElementById("btn-summary-share").addEventListener("click", () => {
+    copyShareGrid();
+    const btn = document.getElementById("btn-summary-share");
+    btn.textContent = "✓ Copied!";
+    setTimeout(() => { btn.textContent = "📋 Copy Safari Grid"; }, 2000);
+  });
+
+  document.getElementById("btn-practice").addEventListener("click", () => initGame(false));
+  document.getElementById("btn-summary-practice").addEventListener("click", () => initGame(false));
+  document.getElementById("btn-toggle-mode").addEventListener("click", () => initGame(!state.isDaily));
+
+  // Boot
+  initGame(true);
+</script>
+</body>
+</html>
